@@ -1,0 +1,41 @@
+# Independent survey-package verification; compares point estimates and standard errors.
+# Run from repository root after scripts/analyze.py and scripts/export_for_r.py.
+library(survey)
+ref <- read.csv('results/associations.csv')
+vars <- c('sex','education','income','race','employment','marital','state','smoking','alcohol','diabetes','heart_attack','heart_disease','stroke','arthritis','asthma','kidney','depression','walking','cognitive','errands')
+rows <- list(); i <- 0
+for (yr in c(2019,2023)) {
+ d <- read.csv(gzfile(sprintf('work/harmonized_%d.csv.gz',yr)))
+ for(v in vars) d[[v]] <- factor(d[[v]])
+ d$agez <- (d$age-50)/20; d$bmiz <- (d$bmi-27)/10
+ d$neutral <- factor(ifelse(is.na(d$strength),NA,ifelse(d$strength==0,0,ifelse(d$strength<1.75,1,ifelse(d$strength<=2.25,2,ifelse(d$strength<=4,3,4))))),levels=0:4)
+ d$month <- as.numeric(d$rawstrength==230)
+ d$state_stratum <- interaction(d$state,d$stratum,drop=TRUE)
+ des <- svydesign(ids=~psu,strata=~state_stratum,weights=~weight,data=d,nest=TRUE)
+ rhs <- paste(c(vars,'agez','I(agez^2)','bmiz','I(bmiz^2)','aerobic'),collapse='+')
+ for (spec in c('primary_full','weekly_only','exact7_regression')) {
+  for (out in if(spec=='primary_full') c('mental_days','fmd') else 'mental_days') {
+   term <- if(spec=='exact7_regression') 'month' else 'neutral'
+   f <- as.formula(paste(out,'~',term,'+',rhs)); ok <- complete.cases(model.frame(f,data=d,na.action=na.pass))
+   if(spec=='weekly_only') ok <- ok & (!is.na(d$rawstrength) & (d$rawstrength==888 | d$rawstrength>=101 & d$rawstrength<=121))
+   if(spec=='exact7_regression') ok <- ok & d$rawstrength %in% c(107,230) & !is.na(d$strength)
+   r <- ref[ref$year==yr & ref$model==spec & ref$outcome==out,]
+   for(policy in c('remove','average','adjust')) {
+    options(survey.lonely.psu=policy,survey.adjust.domain.lonely=FALSE)
+    fit <- svyglm(f,design=subset(des,ok),family=gaussian())
+    for(j in seq_len(nrow(r))) {
+     contrast <- r$contrast[j]; b <- coef(fit); L <- setNames(rep(0,length(b)),names(b))
+     if(term=='month') L['month'] <- 1 else {bits <- strsplit(contrast,'_vs_')[[1]]; L[paste0('neutral',bits[1])] <- 1; if(bits[2]!='0') L[paste0('neutral',bits[2])] <- -1}
+     est <- sum(L*b); se <- sqrt(drop(t(L)%*%vcov(fit)%*%L)); expected <- if(policy=='remove') r$se_singleton_remove[j] else r$se[j]
+     i <- i+1; rows[[i]] <- data.frame(year=yr,model=spec,outcome=out,contrast=contrast,policy=policy,n=sum(ok),n_python=r$n[j],estimate_R=est,estimate_python=r$estimate[j],abs_delta=abs(est-r$estimate[j]),se_R=se,se_python=expected,se_relative_delta=abs(se-expected)/expected,df_full=degf(des),df_domain=degf(subset(des,ok)),df_residual=fit$df.residual)
+    }
+   }
+  }
+ }
+}
+a <- do.call(rbind,rows);write.csv(a,'results/r_validation.csv',row.names=FALSE);capture.output(sessionInfo(),file='results/r_sessionInfo.txt')
+# Domain handling can change average/adjust SEs; enforce numerical point agreement and zero-singleton comparison.
+stopifnot(nrow(a)>0,all(a$n==a$n_python),all(is.finite(a$estimate_R)),max(a$abs_delta)<1e-7)
+stopifnot(max(a$se_relative_delta[a$policy=='remove'])<0.01)
+# Average policy differences >1% are a scientific gate rather than silently ignored.
+stopifnot(max(a$se_relative_delta[a$policy=='average'])<0.01)

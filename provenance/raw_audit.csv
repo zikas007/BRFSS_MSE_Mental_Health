@@ -1,0 +1,3 @@
+year,raw_rows,raw_valid_mode,cdc_valid,paired,absdiff_over_0_001,raw_valid_CDC_missing,official_disagree,over21,zero_or_nonresponse_unknown
+2019,418268,381186,381186,381186,0,0,0,481,0
+2023,433323,419150,419150,419150,0,0,0,1184,0

@@ -1,0 +1,44 @@
+name: Reproduce BRFSS results and validate survey inference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Check packaged data hashes
+        run: sha256sum -c data/SHA256SUMS
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Reproduce Python analysis
+        run: python scripts/analyze.py
+      - name: Verify Python against frozen reference
+        run: python scripts/check_reproduction.py
+      - name: Export R input
+        run: python scripts/export_for_r.py
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install survey package
+        run: Rscript -e 'install.packages("survey", repos="https://cloud.r-project.org")'
+      - name: Verify using R survey
+        run: Rscript scripts/verify_survey.R
+      - name: Collect results even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brfss-validation-results
+          path: results/

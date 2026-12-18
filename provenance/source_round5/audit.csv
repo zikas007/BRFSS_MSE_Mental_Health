@@ -1,0 +1,13 @@
+year,check,n
+2019,raw,418268
+2019,common_geography,395230
+2019,official_aerobic_missing,45694
+2019,structural_recode,84815
+2019,structural_recovered,0
+2019,strength_disagrees_with_freq,0
+2023,raw,433323
+2023,common_geography,415778
+2023,official_aerobic_missing,60375
+2023,structural_recode,82370
+2023,structural_recovered,37999
+2023,strength_disagrees_with_freq,0
