@@ -1,0 +1,46 @@
+Loading required package: grid
+Loading required package: Matrix
+Loading required package: survival
+
+Attaching package: ‘survey’
+
+The following object is masked from ‘package:graphics’:
+
+    dotchart
+
+2026-12-18 14:07:30 UTC Reading data: 2019 
+2026-12-18 14:07:37 UTC Constructing full survey design: 2019 
+2026-12-18 14:07:39 UTC Survey design ready: 2019 
+2026-12-18 14:07:40 UTC Preparing domain: 2019 primary_full mental_days n= 256848 
+2026-12-18 14:07:41 UTC Singleton correction factors (full, domain): 1.000322 1 
+2026-12-18 14:07:41 UTC Fitting: 2019 primary_full mental_days remove 
+2026-12-18 14:08:47 UTC Saved: 2019 primary_full mental_days remove total contrasts: 7 
+2026-12-18 14:08:48 UTC Fitting: 2019 primary_full mental_days average 
+2026-12-18 14:09:55 UTC Saved: 2019 primary_full mental_days average total contrasts: 14 
+2026-12-18 14:09:56 UTC Fitting: 2019 primary_full mental_days adjust 
+2026-12-18 14:11:01 UTC Saved: 2019 primary_full mental_days adjust total contrasts: 21 
+2026-12-18 14:11:02 UTC Preparing domain: 2019 primary_full fmd n= 256848 
+2026-12-18 14:11:02 UTC Singleton correction factors (full, domain): 1.000322 1 
+2026-12-18 14:11:02 UTC Fitting: 2019 primary_full fmd remove 
+2026-12-18 14:12:09 UTC Saved: 2019 primary_full fmd remove total contrasts: 28 
+2026-12-18 14:12:09 UTC Fitting: 2019 primary_full fmd average 
+2026-12-18 14:13:15 UTC Saved: 2019 primary_full fmd average total contrasts: 35 
+2026-12-18 14:13:16 UTC Fitting: 2019 primary_full fmd adjust 
+2026-12-18 14:14:23 UTC Saved: 2019 primary_full fmd adjust total contrasts: 42 
+2026-12-18 14:14:24 UTC Preparing domain: 2019 weekly_only mental_days n= 212788 
+2026-12-18 14:14:24 UTC Singleton correction factors (full, domain): 1.000322 1 
+2026-12-18 14:14:24 UTC Fitting: 2019 weekly_only mental_days remove 
+2026-12-18 14:15:31 UTC Saved: 2019 weekly_only mental_days remove total contrasts: 49 
+2026-12-18 14:15:32 UTC Fitting: 2019 weekly_only mental_days average 
+2026-12-18 14:16:37 UTC Saved: 2019 weekly_only mental_days average total contrasts: 56 
+2026-12-18 14:16:38 UTC Fitting: 2019 weekly_only mental_days adjust 
+2026-12-18 14:17:43 UTC Saved: 2019 weekly_only mental_days adjust total contrasts: 63 
+2026-12-18 14:17:44 UTC Preparing domain: 2019 exact7_regression mental_days n= 15975 
+2026-12-18 14:17:44 UTC Singleton correction factors (full, domain): 1.000322 1 
+2026-12-18 14:17:44 UTC Fitting: 2019 exact7_regression mental_days remove 
+2026-12-18 14:18:36 UTC Saved: 2019 exact7_regression mental_days remove total contrasts: 64 
+2026-12-18 14:18:36 UTC Fitting: 2019 exact7_regression mental_days average 
+2026-12-18 14:19:31 UTC Saved: 2019 exact7_regression mental_days average total contrasts: 65 
+2026-12-18 14:19:32 UTC Fitting: 2019 exact7_regression mental_days adjust 
+2026-12-18 14:20:26 UTC Saved: 2019 exact7_regression mental_days adjust total contrasts: 66 
+2026-12-18 14:20:27 UTC All validation gates passed for: 2019 
